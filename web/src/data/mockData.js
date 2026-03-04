@@ -1,0 +1,197 @@
+export const mockUser = {
+  id: 'u1',
+  name: 'Ashish Kumar',
+  email: 'ashish@regtest.ai',
+  workspace: 'Personal Workspace',
+}
+
+export const mockProjects = [
+  {
+    id: 'proj-1',
+    name: 'Payments API',
+    description: 'Stripe payment processing, webhooks & refunds',
+    color: '#6366f1',
+    targetsCount: 3,
+    suitesCount: 2,
+    passRate: 94,
+    lastRunStatus: 'pass',
+    lastRunAt: new Date(Date.now() - 2 * 3600 * 1000),
+    targets: [
+      { id: 't1', name: 'Create Payment Intent', method: 'POST', url: 'https://api.payments.dev/v1/payment-intents', authType: 'bearer' },
+      { id: 't2', name: 'Get Payment Status', method: 'GET', url: 'https://api.payments.dev/v1/payment-intents/:id', authType: 'bearer' },
+      { id: 't3', name: 'Stripe Webhook Handler', method: 'POST', url: 'https://api.payments.dev/webhooks/stripe', authType: 'custom' },
+    ],
+    suites: [
+      { id: 's1', name: 'Happy Path Tests', casesCount: 8, enabledCount: 7, lastRunStatus: 'pass', lastRunAt: new Date(Date.now() - 2 * 3600 * 1000), passRate: 100, projectId: 'proj-1', lastRunId: 'run-1' },
+      { id: 's2', name: 'Edge Cases & Validation', casesCount: 12, enabledCount: 10, lastRunStatus: 'fail', lastRunAt: new Date(Date.now() - 5 * 3600 * 1000), passRate: 80, projectId: 'proj-1', lastRunId: 'run-2' },
+    ],
+  },
+  {
+    id: 'proj-2',
+    name: 'User Auth API',
+    description: 'Authentication, JWT refresh, and user management',
+    color: '#8b5cf6',
+    targetsCount: 4,
+    suitesCount: 2,
+    passRate: 78,
+    lastRunStatus: 'fail',
+    lastRunAt: new Date(Date.now() - 45 * 60 * 1000),
+    targets: [
+      { id: 't4', name: 'User Login', method: 'POST', url: 'https://api.auth.dev/v1/login', authType: 'none' },
+      { id: 't5', name: 'User Registration', method: 'POST', url: 'https://api.auth.dev/v1/register', authType: 'none' },
+      { id: 't6', name: 'Refresh Token', method: 'POST', url: 'https://api.auth.dev/v1/refresh', authType: 'bearer' },
+      { id: 't7', name: 'User Profile', method: 'GET', url: 'https://api.auth.dev/v1/users/:id', authType: 'bearer' },
+    ],
+    suites: [
+      { id: 's3', name: 'Auth Flow Tests', casesCount: 15, enabledCount: 13, lastRunStatus: 'fail', lastRunAt: new Date(Date.now() - 45 * 60 * 1000), passRate: 78, projectId: 'proj-2', lastRunId: 'run-3' },
+      { id: 's4', name: 'User CRUD', casesCount: 10, enabledCount: 9, lastRunStatus: 'pass', lastRunAt: new Date(Date.now() - 3 * 3600 * 1000), passRate: 100, projectId: 'proj-2', lastRunId: null },
+    ],
+  },
+  {
+    id: 'proj-3',
+    name: 'Order Service',
+    description: 'Order creation, status tracking & fulfillment',
+    color: '#06b6d4',
+    targetsCount: 2,
+    suitesCount: 1,
+    passRate: 91,
+    lastRunStatus: 'pass',
+    lastRunAt: new Date(Date.now() - 6 * 3600 * 1000),
+    targets: [
+      { id: 't8', name: 'Create Order', method: 'POST', url: 'https://api.orders.dev/v1/orders', authType: 'api_key' },
+      { id: 't9', name: 'List Orders', method: 'GET', url: 'https://api.orders.dev/v1/orders', authType: 'api_key' },
+    ],
+    suites: [
+      { id: 's5', name: 'Order Lifecycle Tests', casesCount: 11, enabledCount: 11, lastRunStatus: 'pass', lastRunAt: new Date(Date.now() - 6 * 3600 * 1000), passRate: 91, projectId: 'proj-3', lastRunId: null },
+    ],
+  },
+]
+
+export const mockTestCases = {
+  's1': [
+    { id: 'tc1', name: 'Create payment intent with valid card', method: 'POST', url: '/payment-intents', category: 'happy_path', enabled: true, assertionsCount: 5, lastStatus: 'pass', lastLatency: 234 },
+    { id: 'tc2', name: 'Retrieve payment — completed status', method: 'GET', url: '/payment-intents/:id', category: 'happy_path', enabled: true, assertionsCount: 4, lastStatus: 'pass', lastLatency: 145 },
+    { id: 'tc3', name: 'Create payment with 3D Secure flow', method: 'POST', url: '/payment-intents', category: 'happy_path', enabled: true, assertionsCount: 6, lastStatus: 'pass', lastLatency: 312 },
+    { id: 'tc4', name: 'Webhook received and acknowledged', method: 'POST', url: '/webhooks/stripe', category: 'happy_path', enabled: true, assertionsCount: 3, lastStatus: 'pass', lastLatency: 89 },
+    { id: 'tc5', name: 'List payments with cursor pagination', method: 'GET', url: '/payment-intents', category: 'happy_path', enabled: true, assertionsCount: 4, lastStatus: 'pass', lastLatency: 203 },
+    { id: 'tc6', name: 'Cancel a pending payment intent', method: 'DELETE', url: '/payment-intents/:id', category: 'happy_path', enabled: true, assertionsCount: 3, lastStatus: 'pass', lastLatency: 178 },
+    { id: 'tc7', name: 'Refund a completed payment', method: 'POST', url: '/payment-intents/:id/refund', category: 'happy_path', enabled: true, assertionsCount: 5, lastStatus: 'pass', lastLatency: 267 },
+    { id: 'tc8', name: 'Download payment receipt PDF', method: 'GET', url: '/payment-intents/:id/receipt', category: 'happy_path', enabled: false, assertionsCount: 2, lastStatus: null, lastLatency: null },
+  ],
+  's2': [
+    { id: 'tc9', name: 'Payment with missing card number', method: 'POST', url: '/payment-intents', category: 'edge_case', enabled: true, assertionsCount: 3, lastStatus: 'fail', lastLatency: 198 },
+    { id: 'tc10', name: 'Payment with expired card', method: 'POST', url: '/payment-intents', category: 'edge_case', enabled: true, assertionsCount: 3, lastStatus: 'pass', lastLatency: 156 },
+    { id: 'tc11', name: 'Invalid payment amount (negative)', method: 'POST', url: '/payment-intents', category: 'edge_case', enabled: true, assertionsCount: 2, lastStatus: 'pass', lastLatency: 134 },
+    { id: 'tc12', name: 'Request without auth token', method: 'POST', url: '/payment-intents', category: 'auth', enabled: true, assertionsCount: 2, lastStatus: 'pass', lastLatency: 45 },
+    { id: 'tc13', name: 'Get non-existent payment', method: 'GET', url: '/payment-intents/:id', category: 'edge_case', enabled: true, assertionsCount: 2, lastStatus: 'pass', lastLatency: 78 },
+    { id: 'tc14', name: 'Payment with zero amount', method: 'POST', url: '/payment-intents', category: 'edge_case', enabled: true, assertionsCount: 2, lastStatus: 'fail', lastLatency: 245 },
+    { id: 'tc15', name: 'Duplicate idempotency key', method: 'POST', url: '/payment-intents', category: 'edge_case', enabled: true, assertionsCount: 4, lastStatus: 'pass', lastLatency: 167 },
+    { id: 'tc16', name: 'Very large amount (99,999,999)', method: 'POST', url: '/payment-intents', category: 'boundary', enabled: true, assertionsCount: 3, lastStatus: 'pass', lastLatency: 289 },
+    { id: 'tc17', name: 'Invalid currency code', method: 'POST', url: '/payment-intents', category: 'edge_case', enabled: true, assertionsCount: 2, lastStatus: 'pass', lastLatency: 123 },
+    { id: 'tc18', name: 'Webhook with invalid signature', method: 'POST', url: '/webhooks/stripe', category: 'security', enabled: true, assertionsCount: 2, lastStatus: 'pass', lastLatency: 67 },
+    { id: 'tc19', name: 'Concurrent payment requests', method: 'POST', url: '/payment-intents', category: 'concurrency', enabled: false, assertionsCount: 5, lastStatus: null, lastLatency: null },
+    { id: 'tc20', name: 'Special characters in metadata', method: 'POST', url: '/payment-intents', category: 'boundary', enabled: true, assertionsCount: 3, lastStatus: 'pass', lastLatency: 212 },
+  ],
+}
+
+export const mockRunResults = {
+  'run-1': {
+    id: 'run-1',
+    suiteId: 's1',
+    suiteName: 'Happy Path Tests',
+    projectName: 'Payments API',
+    projectId: 'proj-1',
+    status: 'done',
+    trigger: 'manual',
+    startedAt: new Date(Date.now() - 2 * 3600 * 1000),
+    duration: 8420,
+    passed: 7,
+    failed: 0,
+    errored: 0,
+    total: 7,
+    items: [
+      { id: 'ri1', testName: 'Create payment intent with valid card', status: 'pass', httpStatus: 200, latencyMs: 234, responseBody: { id: 'pi_abc123', amount: 2000, currency: 'usd', status: 'requires_payment_method', clientSecret: 'pi_abc123_secret_xyz' }, diff: null },
+      { id: 'ri2', testName: 'Retrieve payment — completed status', status: 'pass', httpStatus: 200, latencyMs: 145, responseBody: { id: 'pi_abc123', status: 'succeeded', amount: 2000, currency: 'usd', created: 1709123456 }, diff: null },
+      { id: 'ri3', testName: 'Create payment with 3D Secure flow', status: 'pass', httpStatus: 200, latencyMs: 312, responseBody: { id: 'pi_def456', status: 'requires_action', next_action: { type: 'use_stripe_sdk' } }, diff: null },
+      { id: 'ri4', testName: 'Webhook received and acknowledged', status: 'pass', httpStatus: 200, latencyMs: 89, responseBody: { received: true }, diff: null },
+      { id: 'ri5', testName: 'List payments with cursor pagination', status: 'pass', httpStatus: 200, latencyMs: 203, responseBody: { object: 'list', data: [], has_more: false }, diff: null },
+      { id: 'ri6', testName: 'Cancel a pending payment intent', status: 'pass', httpStatus: 200, latencyMs: 178, responseBody: { id: 'pi_ghi789', status: 'canceled', canceled_at: 1709123900 }, diff: null },
+      { id: 'ri7', testName: 'Refund a completed payment', status: 'pass', httpStatus: 200, latencyMs: 267, responseBody: { id: 're_jkl012', object: 'refund', amount: 2000, status: 'succeeded' }, diff: null },
+    ],
+  },
+  'run-2': {
+    id: 'run-2',
+    suiteId: 's2',
+    suiteName: 'Edge Cases & Validation',
+    projectName: 'Payments API',
+    projectId: 'proj-1',
+    status: 'done',
+    trigger: 'scheduled',
+    startedAt: new Date(Date.now() - 5 * 3600 * 1000),
+    duration: 15230,
+    passed: 8,
+    failed: 2,
+    errored: 0,
+    total: 10,
+    items: [
+      {
+        id: 'ri8',
+        testName: 'Payment with missing card number',
+        status: 'fail',
+        httpStatus: 200,
+        latencyMs: 198,
+        responseBody: { id: 'pi_unexpected_success', amount: 0, status: 'requires_payment_method' },
+        diff: {
+          changes: [
+            { path: 'status_code', expected: 400, actual: 200, type: 'changed' },
+            { path: 'body.error.code', expected: 'missing_required_field', actual: null, type: 'missing' },
+            { path: 'body.id', expected: null, actual: 'pi_unexpected_success', type: 'unexpected' },
+          ],
+        },
+      },
+      { id: 'ri9', testName: 'Payment with expired card', status: 'pass', httpStatus: 402, latencyMs: 156, responseBody: { error: { code: 'card_declined', decline_code: 'expired_card', message: 'Your card has expired.' } }, diff: null },
+      { id: 'ri10', testName: 'Invalid payment amount (negative)', status: 'pass', httpStatus: 400, latencyMs: 134, responseBody: { error: { code: 'parameter_invalid_integer', param: 'amount', message: 'Invalid integer: -100' } }, diff: null },
+      { id: 'ri11', testName: 'Request without auth token', status: 'pass', httpStatus: 401, latencyMs: 45, responseBody: { error: { code: 'unauthorized', message: 'No API key provided.' } }, diff: null },
+      { id: 'ri12', testName: 'Get non-existent payment', status: 'pass', httpStatus: 404, latencyMs: 78, responseBody: { error: { code: 'resource_missing', message: 'No such payment_intent.' } }, diff: null },
+      {
+        id: 'ri13',
+        testName: 'Payment with zero amount',
+        status: 'fail',
+        httpStatus: 201,
+        latencyMs: 245,
+        responseBody: { id: 'pi_zero_amt', amount: 0, status: 'requires_payment_method', currency: 'usd' },
+        diff: {
+          changes: [
+            { path: 'status_code', expected: 400, actual: 201, type: 'changed' },
+            { path: 'body.error', expected: { code: 'invalid_amount' }, actual: null, type: 'missing' },
+            { path: 'body.id', expected: null, actual: 'pi_zero_amt', type: 'unexpected' },
+          ],
+        },
+      },
+      { id: 'ri14', testName: 'Duplicate idempotency key', status: 'pass', httpStatus: 200, latencyMs: 167, responseBody: { id: 'pi_original', status: 'requires_payment_method' }, diff: null },
+      { id: 'ri15', testName: 'Very large amount (99,999,999)', status: 'pass', httpStatus: 200, latencyMs: 289, responseBody: { id: 'pi_large', amount: 99999999, currency: 'usd', status: 'requires_payment_method' }, diff: null },
+      { id: 'ri16', testName: 'Invalid currency code', status: 'pass', httpStatus: 400, latencyMs: 123, responseBody: { error: { code: 'invalid_request_error', param: 'currency', message: "Invalid currency: xyz." } }, diff: null },
+      { id: 'ri17', testName: 'Webhook with invalid signature', status: 'pass', httpStatus: 400, latencyMs: 67, responseBody: { error: { code: 'webhook_signature_verification_failed' } }, diff: null },
+    ],
+  },
+}
+
+export const mockStats = {
+  totalProjects: 3,
+  testsToday: 247,
+  avgPassRate: 88,
+  activeSchedules: 2,
+}
+
+export const mockGeneratedTests = [
+  { name: 'Create order with all required fields', category: 'happy_path', assertionsCount: 5, method: 'POST' },
+  { name: 'Create order — minimum valid payload', category: 'happy_path', assertionsCount: 3, method: 'POST' },
+  { name: 'Missing required field: customer_id', category: 'edge_case', assertionsCount: 2, method: 'POST' },
+  { name: 'Invalid product_id (non-existent)', category: 'edge_case', assertionsCount: 2, method: 'POST' },
+  { name: 'Order quantity = 0', category: 'boundary', assertionsCount: 2, method: 'POST' },
+  { name: 'Order quantity = MAX_INT', category: 'boundary', assertionsCount: 2, method: 'POST' },
+  { name: 'Request without authentication', category: 'auth', assertionsCount: 2, method: 'POST' },
+  { name: 'Invalid auth token format', category: 'auth', assertionsCount: 2, method: 'POST' },
+  { name: 'Duplicate idempotency key', category: 'edge_case', assertionsCount: 3, method: 'POST' },
+  { name: 'Extra unknown fields in payload', category: 'edge_case', assertionsCount: 2, method: 'POST' },
+]
