@@ -1,24 +1,34 @@
-import { createContext, useContext, useState } from 'react'
-import { mockUser } from '../data/mockData'
+import { createContext, useContext, useEffect } from 'react'
+import { useUser, useAuth, useClerk } from '@clerk/clerk-react'
+import { apiFetch } from '../lib/api'
 
 const AppContext = createContext(null)
 
 export function AppProvider({ children }) {
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
-  const [user, setUser] = useState(null)
+  const { user, isLoaded } = useUser()
+  const { isSignedIn } = useAuth()
+  const { signOut } = useClerk()
 
-  const login = () => {
-    setIsAuthenticated(true)
-    setUser(mockUser)
-  }
+  // Sync user to Supabase on every sign-in
+  useEffect(() => {
+    if (isSignedIn && isLoaded) {
+      apiFetch('/me').catch(() => {})
+    }
+  }, [isSignedIn, isLoaded])
 
-  const logout = () => {
-    setIsAuthenticated(false)
-    setUser(null)
-  }
+  const logout = () => signOut()
 
   return (
-    <AppContext.Provider value={{ isAuthenticated, user, login, logout }}>
+    <AppContext.Provider value={{
+      isAuthenticated: !!isSignedIn,
+      isLoaded,
+      user: user ? {
+        name: user.fullName,
+        email: user.primaryEmailAddress?.emailAddress,
+        avatar: user.imageUrl,
+      } : null,
+      logout,
+    }}>
       {children}
     </AppContext.Provider>
   )

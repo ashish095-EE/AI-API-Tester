@@ -1,16 +1,18 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
-import { useApp } from './context/AppContext'
+import { useAuth } from '@clerk/clerk-react'
 import Layout from './components/layout/Layout'
 import AuthPage from './pages/AuthPage'
+import SSOCallback from './pages/SSOCallback'
 import DashboardPage from './pages/DashboardPage'
 import ProjectPage from './pages/ProjectPage'
 import TestSuitePage from './pages/TestSuitePage'
 import RunResultsPage from './pages/RunResultsPage'
 
 function PrivateRoute({ children }) {
-  const { isAuthenticated } = useApp()
-  return isAuthenticated ? children : <Navigate to="/auth" replace />
+  const { isSignedIn, isLoaded } = useAuth()
+  if (!isLoaded) return null
+  return isSignedIn ? children : <Navigate to="/auth" replace />
 }
 
 export default function App() {
@@ -20,6 +22,7 @@ export default function App() {
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
         <Route path="/auth" element={<AuthPage />} />
+        <Route path="/sso-callback" element={<SSOCallback />} />
         <Route
           path="/"
           element={
